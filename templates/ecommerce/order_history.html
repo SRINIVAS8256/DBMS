@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History - E-Commerce DBMS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-receipt"></i> My Orders</h2>
+
+{% if orders %}
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.order_date|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <span class="badge badge-{{ order.status|lower }}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="product-price">${{ order.total_amount|floatformat:2 }}</td>
+                                <td>
+                                    <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    {% if order.status == 'PENDING' %}
+                                        <a href="{% url 'payment' order.id %}" class="btn btn-sm btn-success">
+                                            <i class="bi bi-credit-card"></i> Pay
+                                        </a>
+                                        <a href="{% url 'cancel_order' order.id %}" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-inbox"></i> You haven't placed any orders yet.
+        <br>
+        <a href="{% url 'home' %}" class="btn btn-primary mt-3">Start Shopping</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+
+
+
+

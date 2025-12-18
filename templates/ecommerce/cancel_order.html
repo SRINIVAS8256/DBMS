@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancel Order #{{ order.id }} - E-Commerce DBMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">Cancel Order #{{ order.id }}</h5>
+                <p>Are you sure you want to cancel this order?</p>
+                <p><strong>Total Amount:</strong> ${{ order.total_amount|floatformat:2 }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Yes, Cancel Order
+                    </button>
+                    <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Go Back
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+

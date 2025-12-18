@@ -1,0 +1,8 @@
+Django==4.2.7
+Pillow>=10.0.0
+python-decouple==3.8
+# Uncomment when using PostgreSQL:
+# psycopg2-binary==2.9.9
+# Uncomment when using MySQL:
+# mysqlclient==2.2.0
+

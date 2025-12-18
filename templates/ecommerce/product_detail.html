@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.product_name }} - E-Commerce DBMS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if product.get_image %}
+            <img src="{{ product.get_image }}" class="product-detail-image w-100 rounded shadow" alt="{{ product.product_name }}" style="max-height: 500px; object-fit: contain;">
+        {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                <i class="bi bi-image" style="font-size: 6rem; color: #ccc;"></i>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ product.product_name }}</h1>
+        <p class="text-muted">
+            <i class="bi bi-tag"></i> {{ product.category.category_name }}
+            | <i class="bi bi-person"></i> Sold by {{ product.seller.username }}
+        </p>
+        
+        <div class="mb-3">
+            {% if product.discount_percent > 0 %}
+                <span class="original-price">${{ product.price }}</span>
+                <span class="product-price ms-2" style="font-size: 2rem;">${{ product.discounted_price|floatformat:2 }}</span>
+                <span class="badge bg-success ms-2">{{ product.discount_percent }}% OFF</span>
+            {% else %}
+                <span class="product-price" style="font-size: 2rem;">${{ product.price }}</span>
+            {% endif %}
+        </div>
+        
+        <p class="mb-4">{{ product.product_description|default:"No description available." }}</p>
+        
+        {% if inventory %}
+            <div class="mb-3">
+                {% if available > 0 %}
+                    <span class="badge bg-success stock-ok">
+                        <i class="bi bi-check-circle"></i> In Stock ({{ available }} available)
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger stock-out">
+                        <i class="bi bi-x-circle"></i> Out of Stock
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+        {% if user.is_authenticated and available > 0 %}
+            <form method="post" action="{% url 'add_to_cart' product.id %}" class="mb-4">
+                {% csrf_token %}
+                <div class="input-group mb-3" style="max-width: 200px;">
+                    <button class="btn btn-outline-secondary" type="button" onclick="decreaseQty()">-</button>
+                    <input type="number" class="form-control text-center" name="quantity" id="quantity" value="1" min="1" max="{{ available }}">
+                    <button class="btn btn-outline-secondary" type="button" onclick="increaseQty()">+</button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+            </form>
+        {% elif not user.is_authenticated %}
+            <p class="text-warning">
+                <a href="{% url 'login' %}">Login</a> to add items to cart.
+            </p>
+        {% endif %}
+        
+        <div class="mt-4">
+            <h4>Reviews</h4>
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <div class="rating">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="mb-1"><strong>{{ review.user.username }}</strong></p>
+                            <p class="mb-0">{{ review.review_text }}</p>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No reviews yet.</p>
+            {% endif %}
+            
+            {% if user.is_authenticated and can_review %}
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5>Write a Review</h5>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label>Rating</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label>Review</label>
+                                {{ review_form.review_text }}
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function increaseQty() {
+    const qty = document.getElementById('quantity');
+    const max = parseInt(qty.max);
+    if (parseInt(qty.value) < max) {
+        qty.value = parseInt(qty.value) + 1;
+    }
+}
+function decreaseQty() {
+    const qty = document.getElementById('quantity');
+    if (parseInt(qty.value) > 1) {
+        qty.value = parseInt(qty.value) - 1;
+    }
+}
+</script>
+{% endblock %}
+
+
+
+
