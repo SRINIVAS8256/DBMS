@@ -82,7 +82,7 @@
                             </div>
                             <p class="mb-1"><strong>{{ review.user.username }}</strong></p>
                             <p class="mb-0">{{ review.review_text }}</p>
-                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                            <small class="text-muted">{{ review.review_date|date:"M d, Y" }}</small>
                         </div>
                     </div>
                 {% endfor %}

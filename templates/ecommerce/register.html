@@ -3,74 +3,450 @@
 
 {% block title %}Register - E-Commerce DBMS{% endblock %}
 
+{% block extra_css %}
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 0;
+    }
+    
+    .auth-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        max-width: 800px;
+        width: 100%;
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, #232f3e 0%, #131921 100%);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+    }
+    
+    .auth-header i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+        color: #ff9900;
+    }
+    
+    .auth-header h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 600;
+    }
+    
+    .auth-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+    
+    .auth-body {
+        padding: 40px 35px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #232f3e;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 0.95rem;
+    }
+    
+    .form-label i {
+        margin-right: 5px;
+        color: #ff9900;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #fafafa;
+        width: 100%;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #ff9900;
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.1);
+        outline: none;
+    }
+    
+    .form-control::placeholder {
+        color: #999;
+    }
+    
+    .error-message {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .error-message::before {
+        content: "⚠ ";
+    }
+    
+    .btn-auth {
+        background: linear-gradient(135deg, #ff9900 0%, #e68a00 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 14px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+        margin-top: 10px;
+    }
+    
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 153, 0, 0.4);
+        background: linear-gradient(135deg, #e68a00 0%, #cc7a00 100%);
+    }
+    
+    .btn-auth:active {
+        transform: translateY(0);
+    }
+    
+    .auth-footer {
+        text-align: center;
+        padding: 20px 35px 30px;
+        border-top: 1px solid #e0e0e0;
+        background-color: #fafafa;
+    }
+    
+    .auth-footer p {
+        margin: 0;
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .auth-footer a {
+        color: #ff9900;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    
+    .auth-footer a:hover {
+        color: #e68a00;
+        text-decoration: underline;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 38px;
+        cursor: pointer;
+        color: #999;
+        transition: color 0.3s ease;
+    }
+    
+    .password-toggle:hover {
+        color: #ff9900;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .form-row .form-group {
+        flex: 1;
+    }
+    
+    .password-strength {
+        margin-top: 5px;
+        font-size: 0.85rem;
+    }
+    
+    .password-strength.weak {
+        color: #dc3545;
+    }
+    
+    .password-strength.medium {
+        color: #ff9900;
+    }
+    
+    .password-strength.strong {
+        color: #28a745;
+    }
+    
+    @media (max-width: 768px) {
+        .auth-card {
+            margin: 20px;
+            max-width: 100%;
+        }
+        
+        .auth-body {
+            padding: 30px 25px;
+        }
+        
+        .auth-header {
+            padding: 30px 25px;
+        }
+        
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-body p-5">
-                <h2 class="card-title text-center mb-4">
-                    <i class="bi bi-person-plus"></i> Create Account
-                </h2>
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="id_username" class="form-label">Username</label>
-                            {{ form.username }}
-                            {% if form.username.errors %}
-                                <div class="text-danger">{{ form.username.errors }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="id_email" class="form-label">Email</label>
-                            {{ form.email }}
-                            {% if form.email.errors %}
-                                <div class="text-danger">{{ form.email.errors }}</div>
-                            {% endif %}
-                        </div>
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="bi bi-person-plus"></i>
+            <h2>Create Your Account</h2>
+            <p>Join us and start shopping today</p>
+        </div>
+        
+        <div class="auth-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="id_first_name" class="form-label">First Name</label>
-                            {{ form.first_name }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="id_last_name" class="form-label">Last Name</label>
-                            {{ form.last_name }}
-                        </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_username" class="form-label">
+                            <i class="bi bi-person"></i> Username
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <span class="error-message">{{ form.username.errors.0 }}</span>
+                        {% endif %}
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="id_password1" class="form-label">Password</label>
+                    <div class="form-group">
+                        <label for="id_email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <span class="error-message">{{ form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_first_name" class="form-label">
+                            <i class="bi bi-person-badge"></i> First Name
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <span class="error-message">{{ form.first_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_last_name" class="form-label">
+                            <i class="bi bi-person-badge"></i> Last Name
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <span class="error-message">{{ form.last_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_password1" class="form-label">
+                            <i class="bi bi-lock"></i> Password
+                        </label>
+                        <div style="position: relative;">
                             {{ form.password1 }}
-                            {% if form.password1.errors %}
-                                <div class="text-danger">{{ form.password1.errors }}</div>
-                            {% endif %}
+                            <i class="bi bi-eye password-toggle" id="togglePassword1"></i>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="id_password2" class="form-label">Confirm Password</label>
+                        {% if form.password1.errors %}
+                            <span class="error-message">{{ form.password1.errors.0 }}</span>
+                        {% endif %}
+                        <div id="passwordStrength" class="password-strength"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_password2" class="form-label">
+                            <i class="bi bi-lock-fill"></i> Confirm Password
+                        </label>
+                        <div style="position: relative;">
                             {{ form.password2 }}
-                            {% if form.password2.errors %}
-                                <div class="text-danger">{{ form.password2.errors }}</div>
-                            {% endif %}
+                            <i class="bi bi-eye password-toggle" id="togglePassword2"></i>
                         </div>
+                        {% if form.password2.errors %}
+                            <span class="error-message">{{ form.password2.errors.0 }}</span>
+                        {% endif %}
+                        <div id="passwordMatch" style="margin-top: 5px; font-size: 0.85rem;"></div>
                     </div>
-                    <div class="mb-3">
-                        <label for="id_phone" class="form-label">Phone (Optional)</label>
-                        {{ form.phone }}
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100 mb-3">
-                        <i class="bi bi-person-plus"></i> Register
-                    </button>
-                </form>
-                <p class="text-center">
-                    Already have an account? <a href="{% url 'login' %}">Login here</a>
-                </p>
-            </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_phone" class="form-label">
+                        <i class="bi bi-telephone"></i> Phone Number <small class="text-muted">(Optional)</small>
+                    </label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <span class="error-message">{{ form.phone.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn-auth">
+                    <i class="bi bi-person-plus"></i> Create Account
+                </button>
+            </form>
+        </div>
+        
+        <div class="auth-footer">
+            <p>
+                Already have an account? 
+                <a href="{% url 'login' %}">Sign in here</a>
+            </p>
         </div>
     </div>
 </div>
+
+<script>
+    // Password toggle functionality
+    document.getElementById('togglePassword1').addEventListener('click', function() {
+        const passwordInput = document.getElementById('id_password1');
+        const icon = this;
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+    
+    document.getElementById('togglePassword2').addEventListener('click', function() {
+        const passwordInput = document.getElementById('id_password2');
+        const icon = this;
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+    
+    // Password strength checker
+    const password1Input = document.getElementById('id_password1');
+    const password2Input = document.getElementById('id_password2');
+    const strengthDiv = document.getElementById('passwordStrength');
+    const matchDiv = document.getElementById('passwordMatch');
+    
+    if (password1Input) {
+        password1Input.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            let strengthText = '';
+            let strengthClass = '';
+            
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+            
+            if (password.length === 0) {
+                strengthText = '';
+            } else if (strength <= 2) {
+                strengthText = 'Weak password';
+                strengthClass = 'weak';
+            } else if (strength === 3) {
+                strengthText = 'Medium password';
+                strengthClass = 'medium';
+            } else {
+                strengthText = 'Strong password';
+                strengthClass = 'strong';
+            }
+            
+            strengthDiv.textContent = strengthText;
+            strengthDiv.className = 'password-strength ' + strengthClass;
+        });
+    }
+    
+    // Password match checker
+    if (password2Input && password1Input) {
+        password2Input.addEventListener('input', function() {
+            const password1 = password1Input.value;
+            const password2 = this.value;
+            
+            if (password2.length === 0) {
+                matchDiv.textContent = '';
+            } else if (password1 === password2) {
+                matchDiv.textContent = '✓ Passwords match';
+                matchDiv.style.color = '#28a745';
+            } else {
+                matchDiv.textContent = '✗ Passwords do not match';
+                matchDiv.style.color = '#dc3545';
+            }
+        });
+    }
+    
+    // Add custom styling to form fields
+    document.addEventListener('DOMContentLoaded', function() {
+        const formInputs = document.querySelectorAll('#registerForm input, #registerForm select');
+        formInputs.forEach(input => {
+            if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+                input.classList.add('form-control');
+            }
+            if (input.type === 'password') {
+                input.style.paddingRight = '40px';
+            }
+        });
+    });
+</script>
 {% endblock %}
+
+
+
+
+
 
 
 
